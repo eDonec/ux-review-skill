@@ -4,6 +4,13 @@ import { fileURLToPath } from "node:url";
 
 export const RULES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../references/rules");
 
+function defaultSeverity(text) {
+  const level = "(blocker|major|minor)";
+  const fallback = new RegExp(`otherwise ${level}|${level},? otherwise|${level} otherwise`, "i").exec(text);
+  const first = new RegExp(level, "i").exec(text);
+  return (fallback?.slice(1).find(Boolean) || first?.[1] || "minor").toLowerCase();
+}
+
 export async function loadRules(dir = RULES_DIR) {
   const rules = [];
   const checks = new Map();
@@ -28,7 +35,8 @@ export async function loadRules(dir = RULES_DIR) {
         why: line("Why"),
         byEye: line("By eye"),
         byTool,
-        severity: line("Severity").split(/\s/)[0] || "minor",
+        severity: defaultSeverity(line("Severity")),
+        severityNote: line("Severity"),
         sources: line("Sources"),
         notes: line("Notes"),
         checks: [...new Set(checkIds)],

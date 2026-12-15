@@ -2,9 +2,12 @@
   "name": "ux-review-scripts",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "review": "node review.mjs",
+    "build": "node build-index.mjs",
     "test": "node --test"
   },
   "dependencies": {

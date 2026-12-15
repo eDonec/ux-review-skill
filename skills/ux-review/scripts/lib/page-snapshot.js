@@ -197,6 +197,7 @@ export function pageSnapshot() {
       required: el.required === true || el.getAttribute("aria-required") === "true",
       markedOptional: /optional|facultatif/i.test(name),
       disabled: el.disabled === true,
+      checked: el.checked === true,
       readOnly: el.readOnly === true,
       maxlength: el.getAttribute("maxlength"),
       pattern: el.getAttribute("pattern"),
@@ -265,7 +266,8 @@ export function pageSnapshot() {
     const range = document.createRange();
     range.selectNodeContents(el);
     const lineTops = new Set([...range.getClientRects()].map((x) => Math.round(x.top)));
-    const full = clean(el.textContent);
+    const nested = el.querySelector("div, p, form, ul, ol, table, section, article, button, input, select, textarea, h1, h2, h3, h4, h5, h6, li, label");
+    const full = nested ? clean([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(" ")) : clean(el.textContent);
     textBlocks.push({
       selector: selectorOf(el),
       tag: el.tagName.toLowerCase(),

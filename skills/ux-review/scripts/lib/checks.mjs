@@ -442,7 +442,7 @@ export const CHECKS = [
   },
   {
     id: "disabled-without-reason",
-    aliases: ["submit-disabled", "dead-controls"],
+    aliases: ["submit-disabled-initial", "dead-controls"],
     run: (s) => {
       const submits = new Set(s.forms.flatMap((f) => f.submitButtons.filter((b) => b.disabled).map((b) => b.id)));
       const items = visible(s.interactive).filter((i) => i.disabled && (isButton(i) || i.tag === "a")).map((i) => ev(i, submits.has(i.id) ? `submit button "${cut(i.name, 30)}" is disabled` : `"${cut(i.name, 30)}" is disabled`));
@@ -451,7 +451,7 @@ export const CHECKS = [
   },
   {
     id: "label-for-every-field",
-    aliases: ["label-present", "field-label-visible", "placeholder-as-label", "label-programmatic"],
+    aliases: ["label-not-placeholder-only", "accessible-name-present"],
     run: (s) => {
       const items = [];
       for (const f of visible(s.fields)) {
@@ -463,8 +463,8 @@ export const CHECKS = [
     },
   },
   {
-    id: "label-position",
-    aliases: ["label-above-field", "label-nearest-own-field"],
+    id: "label-position-proximity",
+    aliases: ["label-nearest-own-field"],
     run: (s, ctx) => {
       const text = visible(s.fields).filter((f) => !["checkbox", "radio"].includes(f.type) && f.labelPosition);
       const left = text.filter((f) => f.labelPosition === "left");
@@ -475,8 +475,7 @@ export const CHECKS = [
     },
   },
   {
-    id: "autocomplete-attribute",
-    aliases: ["autocomplete-tokens", "autocomplete-present", "input-autocomplete"],
+    id: "autocomplete-token-present",
     run: (s) => {
       const personal = /e-?mail|courriel|name|nom|prénom|phone|tel|mobile|address|adresse|street|rue|city|ville|zip|postal|postcode|country|pays|password|mot de passe|card|carte|cvc|cvv|organi[sz]ation|company|birth|naissance|username/i;
       const items = visible(s.fields).filter((f) => !f.autocomplete && !["checkbox", "radio", "file", "search", "select"].includes(f.type) && personal.test(`${f.label} ${f.nameAttr} ${f.placeholder}`)).map((f) => ev(f, `"${cut(f.label || f.nameAttr, 30)}" has no autocomplete attribute`));
@@ -484,8 +483,8 @@ export const CHECKS = [
     },
   },
   {
-    id: "input-type-matches-data",
-    aliases: ["input-type-inputmode", "input-type", "input-type-mismatch", "password-field-type"],
+    id: "input-type-matches-purpose",
+    aliases: ["number-type-misuse"],
     run: (s) => {
       const want = [
         [/e-?mail|courriel/i, ["email"], "email"],
@@ -504,8 +503,7 @@ export const CHECKS = [
   },
   {
     id: "required-optional-marking",
-    aliases: ["required-marked", "optional-marked", "required-optional-marked"],
-    run: (s) => {
+        run: (s) => {
       const items = [];
       for (const form of s.forms.filter((f) => f.visible && f.fieldCount >= 3)) {
         const fs = visible(s.fields).filter((f) => f.formIndex === form.index && !["checkbox", "radio"].includes(f.type));
@@ -519,32 +517,27 @@ export const CHECKS = [
   },
   {
     id: "form-field-count",
-    aliases: ["field-count", "fields-per-step", "optional-field-count"],
-    run: (s) => result(s.forms.filter((f) => f.visible && f.fieldCount > 10).map((f) => ({ selector: f.selector, detail: `${f.fieldCount} fields on one page` })), "A form asks for more than ten things on one page; confirm each is needed now."),
+        run: (s) => result(s.forms.filter((f) => f.visible && f.fieldCount > 10).map((f) => ({ selector: f.selector, detail: `${f.fieldCount} fields on one page` })), "A form asks for more than ten things on one page; confirm each is needed now."),
   },
   {
     id: "reset-button-present",
-    aliases: ["reset-button", "no-reset-button", "secondary-action-weight"],
-    run: (s) => result(s.forms.filter((f) => f.visible && f.resetButtons > 0).map((f) => ({ selector: f.selector, detail: "form has a reset or clear button" })), "A reset button sits in the form, where a slip erases the user's input."),
+        run: (s) => result(s.forms.filter((f) => f.visible && f.resetButtons > 0).map((f) => ({ selector: f.selector, detail: "form has a reset or clear button" })), "A reset button sits in the form, where a slip erases the user's input."),
   },
   {
-    id: "submit-label-specific",
-    aliases: ["submit-button-label", "button-label-specific", "generic-submit-label"],
+    id: "submit-label-generic",
     run: (s) => result(s.forms.flatMap((f) => f.submitButtons.filter((b) => GENERIC_LABELS.has(norm(b.text)) || !b.text).map((b) => ({ selector: f.selector, detail: `submit button reads "${b.text}"` }))), "Submit buttons do not name the action they perform."),
   },
   {
-    id: "select-few-options",
-    aliases: ["select-option-count", "radio-vs-select"],
+    id: "select-option-count",
     run: (s) => result(visible(s.fields).filter((f) => f.tag === "select" && f.optionCount !== null && f.optionCount <= 4).map((f) => ev(f, `select "${cut(f.label || f.nameAttr, 30)}" has ${f.optionCount} options; radio buttons show them all`)), "Dropdowns hide four or fewer options."),
   },
   {
-    id: "input-font-size-mobile",
-    aliases: ["input-font-size", "font-size-min"],
+    id: "input-font-size-min",
     run: (s, ctx) => (ctx.mobile ? result(visible(s.fields).filter((f) => f.fontSize < 16 && !["checkbox", "radio"].includes(f.type)).map((f) => ev(f, `${f.fontSize}px input text makes iOS zoom the page on focus`)), "Input text is under 16px on a phone viewport.") : null),
   },
   {
-    id: "field-width-matches-answer",
-    aliases: ["field-width", "input-width-hint", "max-content-width"],
+    id: "field-width-vs-answer",
+    aliases: ["max-content-width"],
     run: (s, ctx) => {
       if (ctx.mobile) return null;
       const items = [];
@@ -558,11 +551,52 @@ export const CHECKS = [
   },
   {
     id: "prechecked-consent",
-    run: () => null,
+    run: (s) =>
+      result(
+        visible(s.fields).filter((f) => f.type === "checkbox" && f.checked && /newsletter|marketing|offers|promo|subscribe|consent|agree|terms|partners|updates|j'accepte|abonn/i.test(`${f.label} ${f.nameAttr}`)).map((f) => ev(f, `"${cut(f.label || f.nameAttr, 40)}" is ticked on arrival`)),
+        "Consent or marketing checkboxes are ticked by default.",
+      ),
   },
   {
-    id: "checkbox-radio-grouping",
-    aliases: ["fieldset-legend", "group-legend", "radio-group-default"],
+    id: "duplicate-confirm-field",
+    run: (s) => {
+      const items = [];
+      for (const form of s.forms) {
+        const fs = visible(s.fields).filter((f) => f.formIndex === form.index);
+        for (const type of ["email", "password"]) if (fs.filter((f) => f.type === type).length > 1 && fs.some((f) => /confirm|repeat|again|retype|re-enter|confirmer|répéter/i.test(`${f.label} ${f.nameAttr}`))) items.push({ selector: form.selector, detail: `asks for the ${type} twice` });
+      }
+      return result(items, "The form asks the user to type the same value twice.");
+    },
+  },
+  {
+    id: "placeholder-repeats-label",
+    aliases: ["placeholder-carries-rule"],
+    run: (s) => {
+      const items = [];
+      for (const f of visible(s.fields).filter((x) => x.placeholder && x.labelSource !== "placeholder")) {
+        if (norm(f.placeholder) === norm(f.label) || /^(enter|type|your|saisissez|entrez|votre)\b/i.test(f.placeholder.trim())) items.push(ev(f, `placeholder "${cut(f.placeholder, 40)}" repeats the label or is filler`));
+        else if (/\d|must|at least|characters|format|minimum|maximum|caractères/i.test(f.placeholder) && !f.hint) items.push(ev(f, `placeholder "${cut(f.placeholder, 40)}" holds a rule or format that disappears on typing`));
+      }
+      return result(items, "Placeholders repeat the label or carry guidance that vanishes when typing starts.");
+    },
+  },
+  {
+    id: "form-single-column",
+    run: (s, ctx) => {
+      if (ctx.mobile) return null;
+      const items = [];
+      for (const form of s.forms.filter((f) => f.visible && f.fieldCount >= 4)) {
+        const fs = visible(s.fields).filter((f) => f.formIndex === form.index && !["checkbox", "radio"].includes(f.type));
+        const rows = new Map();
+        for (const f of fs) rows.set(Math.round(f.rect.y / 12), (rows.get(Math.round(f.rect.y / 12)) || 0) + 1);
+        const multi = [...rows.values()].filter((n) => n > 1).length;
+        if (multi > 1) items.push({ selector: form.selector, detail: `${multi} rows hold two or more fields side by side` });
+      }
+      return result(items, "The form lays fields out in several columns; one column is completed with fewer misses.");
+    },
+  },
+  {
+    id: "group-has-legend",
     run: (s) => {
       const groups = new Map();
       for (const f of visible(s.fields).filter((x) => x.type === "radio" && x.nameAttr)) groups.set(f.nameAttr, [...(groups.get(f.nameAttr) || []), f]);
