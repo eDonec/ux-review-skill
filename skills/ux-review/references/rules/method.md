@@ -84,7 +84,7 @@ The rules here judge the review itself, so "pass or fail" applies to the reviewe
 - By tool: `none`
 - Severity: blocker
 - Sources: ROCKET-08, ROCKET-18, ROCKET-13
-- Notes: In tool mode keep two views apart: the user view (visible text, accessibility tree, screenshot) drives the walk; the diagnostic view (source, hidden DOM, computed styles) may explain a failure afterwards and never undoes it.
+- Notes: Keep two views apart: the user view (visible text, accessibility tree, screenshot) drives the walk; the diagnostic view (source, hidden DOM, computed styles) may explain a failure afterwards and never undoes it.
 
 ### METHOD-10 Log every stall, wrong turn and backtrack
 - Rule: The walk records each point where the user would hesitate between options, scan without finding, take a wrong path, go back or reread, with the screen, what they were looking for and what they saw instead.
@@ -105,11 +105,11 @@ The rules here judge the review itself, so "pass or fail" applies to the reviewe
 ### METHOD-12 Write a first-glance note before touching anything
 - Rule: On the entry screen of a flow, before any click, the reviewer writes what a newcomer would make of it: whose product this is, what it is for, what can be done here and where they would start. The note takes a few minutes at most and holds no opinion on whether the screen looks good.
 - Why: People who misread the starting screen carry the misreading through everything after it.
-- By eye: The report has a short first-impression note for the entry screen, phrased as what the user understands. In chat mode this is written from the screenshot alone before reading any description of the product.
+- By eye: The report has a short first-impression note for the entry screen, phrased as what the user understands. It is written from the screenshot alone before reading any description of the product.
 - By tool: `none`
 - Severity: major
 - Sources: ROCKET-14
-- Notes: Krug limits the tour to three or four minutes of a session (ROCKET-14, high). In tool mode, capture the above-the-fold screenshot and visible text at load, before any interaction, as the basis for the note.
+- Notes: Krug limits the tour to three or four minutes of a session (ROCKET-14, high). Capture the above-the-fold screenshot and visible text at load, before any interaction, as the basis for the note.
 
 ### METHOD-13 Walk first, diagnose afterwards
 - Rule: The task is finished as the user before any cause is investigated; markup inspection, contrast measurement and close reading of copy happen in a second pass over the steps the walk flagged. Stalls are logged during the first pass, because it is the only one made without knowing the flow.
@@ -152,7 +152,7 @@ The rules here judge the review itself, so "pass or fail" applies to the reviewe
 ### METHOD-17 Say what kind of review this is and what it could not see
 - Rule: The report states near the top that it is an expert review, that it finds obvious and likely problems cheaply, and that it does not replace testing with representative users or show whether the product meets a real need. It ends with what was not covered, what could not be judged at this fidelity or from this input (a screenshot shows no hover, focus, motion, timing or error state), which findings rest on assumptions, and which open questions need observation of real users. Sketches, wireframes and half-built flows are accepted for review; the answer is never to come back when it is finished.
 - Why: Honest limits protect the reader from over-trusting a cheap method, and the rougher the work the cheaper the change.
-- By eye: A method-and-limits line exists near the top and a specific "not covered and next" section closes the report. For a sketch, the review asks what a newcomer thinks this is and what they would do, and says nothing about polish. In chat mode the list of unseen states is explicit.
+- By eye: A method-and-limits line exists near the top and a specific "not covered and next" section closes the report. For a sketch, the review asks what a newcomer thinks this is and what they would do, and says nothing about polish. The list of unseen states is explicit.
 - By tool: `none`
 - Severity: major
 - Sources: HALL-15, HALL-47, HALL-07, ROCKET-04, ROCKET-05
@@ -201,7 +201,7 @@ The rules here judge the review itself, so "pass or fail" applies to the reviewe
 - By tool: `finding-locator-resolves`: for each finding that cites a URL, a selector or quoted UI text, load the URL in the stated state and viewport, resolve the selector and search the visible text for the quote. Pass: the selector matches at least one visible element and the quoted text is found verbatim. False positives: content that changed since the walk, text rendered in images or canvas, generated class names that differ between builds, and text split across elements.
 - Severity: major
 - Sources: HALL-11, ROCKET-41
-- Notes: ROCKET-41 is medium confidence. In tool mode attach the screenshot and URL of the stall step to each finding automatically.
+- Notes: ROCKET-41 is medium confidence. Attach the screenshot and URL of the stall step to each finding automatically.
 
 ### METHOD-23 Count only observed behaviour as evidence
 - Rule: Evidence is behaviour that was seen or measured: past use, analytics, a task-based test, a story of a specific occasion. Team conviction, a stakeholder's claim about users, what people say they would do, group reactions, praise from internal or watched users, satisfaction scores and "competitors do it" are recorded with their source and tagged assumed. Stakeholder statements still count as real constraints on what can change.
@@ -445,19 +445,19 @@ The rules here judge the review itself, so "pass or fail" applies to the reviewe
 
 ## Procedure
 
-The steps an AI reviewer follows, in order. Tool mode means scripts collect DOM, styles, accessibility tree, screenshots and text; chat mode means a screenshot or a description only. Where the modes differ the step says so.
+The steps an AI reviewer follows, in order. Scripts collect the DOM, styles, accessibility tree, screenshots and text.
 
 1. Frame the question and the decision. Write one question with a finish-line verb, the user and the task, and the decision it informs (METHOD-01). State the flow's outcome and measure, asked for or guessed and tagged assumed (METHOD-41). State scope, depth and the stopping rule (METHOD-03).
 2. Name the user and the task. One primary user and their goal in their own words (METHOD-02). Pick three to six tasks from what must work and what worries the team, most frequent path first (METHOD-04). Note what tilts you, including anything read before the walk (METHOD-46).
-3. Write each scenario without the screen's words. Goal, reason, the data needed and the finish line; no steps, no UI labels (METHOD-05, METHOD-06, METHOD-07). Tool mode: run `scenario-label-leak`, set up a clean state, run `clean-start-state` and dry-run the scenario (METHOD-08). Chat mode: write the scenario before reading the screenshot's labels closely, then compare by eye.
-4. Walk it as a first-time user, noting each stall. Write the first-glance note before any action (METHOD-12). At each step record looking at, trying to, expecting, then the result, each surprise and each unanswered question (METHOD-11). Log every hesitation, wrong turn and backtrack (METHOD-10). Use only what is on screen; if you need inside knowledge, mark the step failed (METHOD-09). Stop the task where a user would give up and give the task one of the four results (METHOD-07). At the end of each task write its three worst problems (METHOD-28). Then cover the unhappy states and a second viewpoint (METHOD-14). Chat mode: walk as far as the screenshot allows, and record every later step and state as not seen.
-5. Run the checks. Only now diagnose (METHOD-13). Apply the topic rule files to the flagged steps first, then to the rest of the path. Tool mode: run `task-end-state`, `walk-detour-count`, `expectation-diff` and `state-coverage` from the trace, plus the checks named by the topic files. Keep tool findings that no walk stumbled on in a separate checks list (METHOD-30).
-6. Tag each finding as observed, inferred, assumed or opinion (METHOD-19). Write it as step, observation, effect on the user, probable cause (METHOD-21), with a locator and verbatim copy (METHOD-22) and the rule id it applies (METHOD-16). Word predictions as predictions and state numbers only with source, sample and period (METHOD-15, METHOD-24). Rewrite or drop anything that is taste (METHOD-20) or that blames the user (METHOD-44). Tool mode: run `finding-locator-resolves`.
+3. Write each scenario without the screen's words. Goal, reason, the data needed and the finish line; no steps, no UI labels (METHOD-05, METHOD-06, METHOD-07). Run `scenario-label-leak`, set up a clean state, run `clean-start-state` and dry-run the scenario (METHOD-08).
+4. Walk it as a first-time user, noting each stall. Write the first-glance note before any action (METHOD-12). At each step record looking at, trying to, expecting, then the result, each surprise and each unanswered question (METHOD-11). Log every hesitation, wrong turn and backtrack (METHOD-10). Use only what is on screen; if you need inside knowledge, mark the step failed (METHOD-09). Stop the task where a user would give up and give the task one of the four results (METHOD-07). At the end of each task write its three worst problems (METHOD-28). Then cover the unhappy states and a second viewpoint (METHOD-14). Record every step and state the flow did not reach as not seen.
+5. Run the checks. Only now diagnose (METHOD-13). Apply the topic rule files to the flagged steps first, then to the rest of the path. Run `task-end-state`, `walk-detour-count`, `expectation-diff` and `state-coverage` from the trace, plus the checks named by the topic files. Keep tool findings that no walk stumbled on in a separate checks list (METHOD-30).
+6. Tag each finding as observed, inferred, assumed or opinion (METHOD-19). Write it as step, observation, effect on the user, probable cause (METHOD-21), with a locator and verbatim copy (METHOD-22) and the rule id it applies (METHOD-16). Word predictions as predictions and state numbers only with source, sample and period (METHOD-15, METHOD-24). Rewrite or drop anything that is taste (METHOD-20) or that blames the user (METHOD-44). Run `finding-locator-resolves`.
 7. Rate severity. After the walk, give each finding blocker, major or minor from impact, frequency and persistence, with a one-line reason; write frequency as "not measured" when it is (METHOD-26, METHOD-27).
 8. Keep the worst ten. Group findings that share a cause (METHOD-31), drop self-recovered slips (METHOD-30), move trivial fixes to the quick-fixes list, rank the rest worst first by effect on the goal and cut at ten (METHOD-28, METHOD-29). Write the strongest counter-argument for each survivor and drop any that fails it (METHOD-45). Add confidence and the cheapest confirming check to blockers and majors (METHOD-25).
 9. Give the smallest fix for each. One element, one change; a tweak before a redesign, a removal before an addition, a quick fix now with the larger one noted for later (METHOD-32, METHOD-33). Match the fix to the cause of the error (METHOD-34) and turn any feature idea back into the problem behind it (METHOD-35).
 10. Name the riskiest assumptions and a cheap test for each. List assumptions as what must be true across the five kinds, pick the two or three that are critical and weakly evidenced (METHOD-37), and give each a test with moment, audience, task and a pass line stated as a count (METHOD-38). Note whether the need and the alternatives were evidenced (METHOD-42, METHOD-43) and what should be watched with real people (METHOD-39).
-11. Say what the review could not see. One line near the top stating that this is an expert review and its limits; a closing list of tasks, states, viewports and fidelity not covered, findings that rest on assumptions, and the next cheapest piece of research (METHOD-17). Say whether it was a single pass (METHOD-18). Chat mode: list hover, focus, motion, timing, error states and anything below the fold as not seen.
+11. Say what the review could not see. One line near the top stating that this is an expert review and its limits; a closing list of tasks, states, viewports and fidelity not covered, findings that rest on assumptions, and the next cheapest piece of research (METHOD-17). Say whether it was a single pass (METHOD-18).
 12. Assemble the report. Answer first, in under about 150 words, with the top problems and fixes (METHOD-47); then the ranked list, the quick fixes, the checks list, assumptions and tests, limits. Remove personal data from screenshots and quotes (METHOD-48). On a follow-up round, open with the status of the previous list (METHOD-36).
 
 ## Quick pass

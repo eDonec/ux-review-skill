@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHECKS } from "./lib/checks.mjs";
@@ -63,54 +63,4 @@ const out = [
 ];
 await writeFile(path.join(refs, "checks.md"), out.join("\n"));
 
-const principles = await readFile(path.join(refs, "principles.md"), "utf8");
-const report = await readFile(path.join(refs, "report-format.md"), "utf8");
-const section = (text, name) => new RegExp(`^## ${name}\\s*$([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, "m").exec(text)?.[1].trim() || "";
-const chat = [
-  "# UX review ruleset (chat edition)",
-  "",
-  "A self-contained ruleset for reviewing a web UI or flow from screenshots or a description, with no tools. It is distilled from fifteen UX books and the Nielsen Norman Group articles; rule ids point into the full rule files of the ux-review skill. Give this file to an assistant as project knowledge or paste it into the conversation, then ask for a review.",
-  "",
-  "## How to run a review",
-  "",
-  "1. Ask, or state as an assumption, who the user is, what they are trying to do, where they arrive from, and what decision the review informs. One line each.",
-  "2. Write the task as a scenario in the user's words, before reading the screen's labels closely.",
-  "3. First glance: say what the screen is, what it is for and what the main action is, as a newcomer would after five seconds. If you cannot, that is the first finding.",
-  "4. Walk the task step by step using only what is visible. At each step note what you look at, what you expect and where you would hesitate. Stop where a real user would give up.",
-  "5. Then apply the rules below, the areas the screen touches first. Judge only what you can see; do not guess at hover, focus, motion, timing, error states or anything off screen.",
-  "6. Keep the ten worst problems, rate each, tag its evidence, and give the smallest fix for each.",
-  "7. Name what you could not see and the two or three riskiest assumptions.",
-  "",
-  "Ask for more screenshots when the task needs a state you were not shown (the error state, the empty state, the phone layout, the next step). A review of one screenshot covers one state.",
-  "",
-  report.replace(/^# Report format/, "## Report format").replace(/^## Rules for findings/m, "### Rules for findings").replace(/`contested\.md`/g, "the Contested advice section"),
-  "",
-  "## Principles",
-  "",
-  section(principles, "The principles"),
-  "",
-  "## First questions",
-  "",
-  section(principles, "Review questions"),
-  "",
-  "## Rules",
-  "",
-  "The quick-pass rules of each area. Each gives the rule, what to look for, and the default severity.",
-  "",
-];
-for (const [file, title] of TOPICS.filter(([f]) => f !== "method.md")) {
-  chat.push(`### ${title}`, "");
-  for (const r of rules.filter((x) => x.file === file && x.quick)) {
-    chat.push(`**${r.id} ${r.title}** (${r.severityNote})`, `- Rule: ${r.rule}`, `- Look for: ${r.byEye}`);
-    if (r.notes) chat.push(`- Note: ${r.notes.length > 400 ? `${r.notes.slice(0, r.notes.lastIndexOf(".", 400) + 1)}` : r.notes}`);
-    chat.push("");
-  }
-}
-const contested = await readFile(path.join(refs, "contested.md"), "utf8");
-const entries = [...contested.matchAll(/^\d+\. \*\*(.+?)\*\*.*?Today: (.+?)(?= (?:Other side|Otherwise|Exception|The other side)\b|$)/gm)].slice(0, 60);
-chat.push("## Contested advice", "", "Where the sources disagree or have dated, take this position. Do not report a finding that rests only on the other side.", "");
-for (const m of entries) chat.push(`- **${m[1]}** ${m[2].trim()}`);
-chat.push("");
-await mkdir(path.join(root, "..", "..", "chat"), { recursive: true });
-await writeFile(path.join(root, "..", "..", "chat", "ux-review-chat.md"), chat.join("\n"));
-console.log(`index.md: ${rules.length} rules; checks.md: ${auto.length} automated, ${recipes.length} recipes; chat edition: ${rules.filter((r) => r.quick && r.file !== "method.md").length} rules, ${entries.length} contested entries`);
+console.log(`index.md: ${rules.length} rules; checks.md: ${auto.length} automated, ${recipes.length} recipes`);

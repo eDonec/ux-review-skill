@@ -7,7 +7,7 @@ Write the report in this shape, in the language the person wrote in. Lead with t
 
 **Verdict.** Two to four sentences: can the named user finish the named task, the two or three problems that matter most, and the first thing to fix.
 
-**Reviewed.** What was looked at (URL, screenshots, viewports, states, mode: tool or chat), for which user and task, and the decision this review informs.
+**Reviewed.** What was looked at (URL, screenshots, viewports, states), for which user and task, and the decision this review informs.
 **Kind of review.** Expert review against a ruleset, not a test with users. Findings marked inferred are predictions.
 
 ## Top problems
@@ -25,7 +25,7 @@ Write the report in this shape, in the language the person wrote in. Lead with t
 One line each: small faults that take minutes (label wording, a missing attribute, a contrast value), with rule ids.
 
 ## Checks
-Tool mode only: automated findings not covered above, one line each, and the checks that passed that are worth knowing.
+Automated findings not covered above, one line each, and the checks that passed that are worth knowing.
 
 ## Riskiest assumptions
 Two or three things that must be true for this design to work and are not evidenced, each with a cheap test: who, what task, and the pass line as a count.
