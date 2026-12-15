@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Untitled</title>
+    <style>
+      body { font-family: Arial; margin: 13px; color: #999; }
+      h1 { font-size: 19px; }
+      h4 { font-size: 30px; }
+      p.long { font-size: 11px; line-height: 1.1; text-align: justify; }
+      .btn { background: #7ab8ff; color: #fff; padding: 2px 5px; border: 0; outline: none; }
+      .btn:focus { outline: none; }
+      .fake { color: #06c; cursor: pointer; }
+      input { width: 90px; font-size: 12px; margin: 7px 3px 11px; }
+      .tiny a { font-size: 10px; margin-right: 2px; }
+      .wide { width: 1800px; background: #eee; }
+      .caps { text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <h1>WELCOME!!!</h1>
+    <h4>Sign up now</h4>
+    <div class="tiny"><a href="#a">Click here</a><a href="#b">Click here</a><a href="#c">Read more</a><a href="https://example.com" target="_blank">More</a></div>
+    <p class="long">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    <p class="caps">This whole paragraph is written in capital letters, which makes it much slower to read than sentence case text would be for the same words.</p>
+    <form>
+      <input placeholder="Email" name="email" />
+      <input placeholder="Password" type="text" name="password" />
+      <input placeholder="Phone" name="phone" />
+      <input placeholder="Date of birth" name="dob" />
+      <select name="title"><option>Mr</option><option>Ms</option></select>
+      <input type="checkbox" name="terms" /> I agree
+      <button class="btn" disabled>Submit</button>
+      <button type="reset" class="btn">Reset</button>
+    </form>
+    <div class="fake" onclick="void 0">Delete account</div>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="40" height="40" />
+    <a href="#x"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="12" height="12" /></a>
+    <table><tr><td>Plan</td><td>Price</td></tr><tr><td>Basic</td><td>10</td></tr></table>
+    <div class="wide">Wide content</div>
+    <div id="dup"></div><div id="dup"></div>
+  </body>
+</html>

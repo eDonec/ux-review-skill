@@ -1,0 +1,14 @@
+{
+  "name": "ux-review-scripts",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "review": "node review.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "axe-core": "4.10.3",
+    "playwright-core": "1.55.0"
+  }
+}
